@@ -10,7 +10,7 @@ export async function runSetup(
 	flags: { agent?: string } = {},
 ): Promise<Config> {
 	if (process.stdin.isTTY) {
-		ui.start("agent-log");
+		ui.start("blackbox");
 	}
 	const agent = await resolveAgent(flags.agent);
 	const config = { agent };
@@ -21,7 +21,7 @@ export async function runSetup(
 	const lines = [
 		`Agent:   ${agent}`,
 		`Hooks:   ${hookFile}`,
-		`Config:  .agent-log/config.json`,
+		`Config:  .blackbox/config.json`,
 	];
 	if (!isGitRepo(root)) {
 		lines.push(

@@ -11,7 +11,7 @@ function git(root: string, args: string[]): string {
 
 describe("snapshot", () => {
 	it("records working tree changes without touching the real index", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-git-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-git-"));
 		git(root, ["init"]);
 		git(root, ["config", "user.email", "test@example.com"]);
 		git(root, ["config", "user.name", "Test"]);
@@ -19,9 +19,9 @@ describe("snapshot", () => {
 		git(root, ["add", "readme.txt"]);
 		git(root, ["commit", "-m", "init"]);
 
-		const before = snapshot(root, "refs/agent-log/test/before");
+		const before = snapshot(root, "refs/blackbox/test/before");
 		writeFileSync(path.join(root, "readme.txt"), "two\n");
-		const after = snapshot(root, "refs/agent-log/test/after");
+		const after = snapshot(root, "refs/blackbox/test/after");
 
 		expect(before).toBeTruthy();
 		expect(after).toBeTruthy();

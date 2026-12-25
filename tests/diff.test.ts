@@ -65,7 +65,7 @@ describe("diffTargets", () => {
 
 describe("snapshot diff", () => {
 	it("can print the patch between two snapshots", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-diff-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-diff-"));
 		git(root, ["init"]);
 		git(root, ["config", "user.email", "test@example.com"]);
 		git(root, ["config", "user.name", "Test"]);
@@ -73,9 +73,9 @@ describe("snapshot diff", () => {
 		git(root, ["add", "readme.txt"]);
 		git(root, ["commit", "-m", "init"]);
 
-		const before = snapshot(root, "refs/agent-log/test/before");
+		const before = snapshot(root, "refs/blackbox/test/before");
 		writeFileSync(path.join(root, "readme.txt"), "two\n");
-		const after = snapshot(root, "refs/agent-log/test/after");
+		const after = snapshot(root, "refs/blackbox/test/after");
 		expect(before).toBeTruthy();
 		expect(after).toBeTruthy();
 		if (!before || !after) {

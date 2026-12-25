@@ -16,8 +16,8 @@ describe("wrapText", () => {
 
 describe("listLogSummaries", () => {
 	it("lists conversations newest first with a prompt preview", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-show-"));
-		const dir = path.join(root, ".agent-log");
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-show-"));
+		const dir = path.join(root, ".blackbox");
 		mkdirSync(dir);
 		writeFileSync(
 			path.join(dir, "older.jsonl"),

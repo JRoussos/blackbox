@@ -8,7 +8,7 @@ import {
 	resolveQueryPath,
 } from "./log/history.js";
 import { browseLogs } from "./log/show.js";
-import { findProjectRoot } from "./paths.js";
+import { findProjectRoot, migrateLegacyStore } from "./paths.js";
 import { runSetup } from "./setup.js";
 import { ui } from "./ui.js";
 
@@ -20,6 +20,7 @@ type Flags = {
 export async function run(argv: string[]): Promise<number> {
 	const { command, flags } = parseArgs(argv);
 	const root = findProjectRoot();
+	migrateLegacyStore(root);
 
 	if (flags.help || command === "help") {
 		printHelp();
@@ -42,7 +43,7 @@ export async function run(argv: string[]): Promise<number> {
 
 	const config = readConfig(root);
 	if (!config) {
-		ui.error("No config found. Run agent-log init in this repository.");
+		ui.error("No config found. Run blackbox init in this repository.");
 		return 1;
 	}
 
@@ -83,12 +84,12 @@ function parseArgs(argv: string[]): {
 
 function printHelp(): void {
 	ui.help([
-		"agent-log                 Setup on first run, otherwise pick a log",
-		"agent-log [id]            Open one conversation",
+		"blackbox                  Setup on first run, otherwise pick a log",
+		"blackbox [id]             Open one conversation",
 		"                          After a log, view a diff, return to the list, or quit",
-		"agent-log [file]          Show which prompts changed a file",
+		"blackbox [file]           Show which prompts changed a file",
 		"                          After the history, view a file diff or quit",
-		"agent-log init            Choose Cursor or Claude Code and install hooks",
-		"agent-log hook            Hook entrypoint; reads one JSON event from stdin",
+		"blackbox init             Choose Cursor or Claude Code and install hooks",
+		"blackbox hook             Hook entrypoint; reads one JSON event from stdin",
 	]);
 }

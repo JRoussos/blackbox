@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { diffTargets, printDiff } from "../diff/show.js";
-import { safeName } from "../paths.js";
+import { logDir, safeName } from "../paths.js";
 import { choose, search } from "../select.js";
 import {
 	clearScreen,
@@ -106,11 +106,7 @@ export function showPromptBox(
 
 export function resolveLogFile(root: string, conversation?: string): string {
 	if (conversation) {
-		const file = path.join(
-			root,
-			".agent-log",
-			`${safeName(conversation)}.jsonl`,
-		);
+		const file = path.join(logDir(root), `${safeName(conversation)}.jsonl`);
 		if (!existsSync(file)) {
 			throw new Error(`No log found for ${conversation}.`);
 		}

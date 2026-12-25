@@ -2,7 +2,12 @@ import { readConfig } from "../config.js";
 import { git, tryGit } from "../git.js";
 import { snapshot } from "../log/snapshot.js";
 import { appendEvent, noteError } from "../log/store.js";
-import { findProjectRoot, safeName } from "../paths.js";
+import {
+	findProjectRoot,
+	migrateLegacyStore,
+	SNAPSHOT_REF_PREFIX,
+	safeName,
+} from "../paths.js";
 import type { LogEvent } from "../types.js";
 import { cursorHookReply, normalizeHook } from "./normalize.js";
 
@@ -38,13 +43,14 @@ export function handleHookPayload(rawText: string): {
 			: {};
 	const cwd = typeof data.cwd === "string" ? data.cwd : process.cwd();
 	const root = findProjectRoot(cwd);
+	migrateLegacyStore(root);
 	const config = readConfig(root);
 	const eventName = String(data.hook_event_name || "");
 
 	try {
 		const hook = normalizeHook(parsed, root, config?.agent);
 		if (hook) {
-			const ref = `refs/agent-log/${safeName(hook.conversationId)}/${safeName(hook.promptId)}`;
+			const ref = `${SNAPSHOT_REF_PREFIX}/${safeName(hook.conversationId)}/${safeName(hook.promptId)}`;
 			const entry: LogEvent = {
 				ts: now(),
 				prompt_id: hook.promptId,

@@ -11,7 +11,7 @@ import {
 } from "../src/log/history.js";
 
 function writeLog(root: string, id: string, lines: object[]): void {
-	const dir = path.join(root, ".agent-log");
+	const dir = path.join(root, ".blackbox");
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(
 		path.join(dir, `${id}.jsonl`),
@@ -34,7 +34,7 @@ describe("parseChanged", () => {
 
 describe("fileHistory", () => {
 	it("lists prompts that changed a file across conversations", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-history-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-history-"));
 		writeLog(root, "older", [
 			{
 				ts: "2026-12-21T15:10:45+02:00",
@@ -108,7 +108,7 @@ describe("fileHistory", () => {
 	});
 
 	it("finds a deleted file that has no extension", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-history-docker-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-history-docker-"));
 		writeLog(root, "gone", [
 			{
 				ts: "2026-12-22T13:34:58+02:00",
@@ -133,7 +133,7 @@ describe("fileHistory", () => {
 	});
 
 	it("ignores an edit when the finished snapshot did not change the file", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-history-noop-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-history-noop-"));
 		writeLog(root, "noop", [
 			{
 				ts: "2026-12-22T13:34:58+02:00",
@@ -161,7 +161,7 @@ describe("fileHistory", () => {
 	});
 
 	it("falls back to edit events when a snapshot is missing", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-history-edit-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-history-edit-"));
 		writeLog(root, "partial", [
 			{
 				ts: "2026-12-22T13:34:58+02:00",
@@ -186,9 +186,9 @@ describe("fileHistory", () => {
 
 describe("file query routing", () => {
 	it("treats existing files and path-shaped arguments as file lookups", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-history-path-"));
-		mkdirSync(path.join(root, ".agent-log"));
-		writeFileSync(path.join(root, ".agent-log", "abc.jsonl"), "");
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-history-path-"));
+		mkdirSync(path.join(root, ".blackbox"));
+		writeFileSync(path.join(root, ".blackbox", "abc.jsonl"), "");
 		writeFileSync(path.join(root, "README.md"), "hello\n");
 
 		expect(hasConversation(root, "abc")).toBe(true);

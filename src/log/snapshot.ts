@@ -8,7 +8,7 @@ export function snapshot(root: string, ref: string): string | null {
 		return null;
 	}
 
-	const tmp = mkdtempSync(path.join(tmpdir(), "agent-log-"));
+	const tmp = mkdtempSync(path.join(tmpdir(), "blackbox-"));
 	try {
 		const index = path.join(tmp, "index");
 		const realIndex = path.join(
@@ -22,10 +22,10 @@ export function snapshot(root: string, ref: string): string | null {
 		const env = {
 			...process.env,
 			GIT_INDEX_FILE: index,
-			GIT_AUTHOR_NAME: "agent-log",
-			GIT_AUTHOR_EMAIL: "agent-log@localhost",
-			GIT_COMMITTER_NAME: "agent-log",
-			GIT_COMMITTER_EMAIL: "agent-log@localhost",
+			GIT_AUTHOR_NAME: "blackbox",
+			GIT_AUTHOR_EMAIL: "blackbox@localhost",
+			GIT_COMMITTER_NAME: "blackbox",
+			GIT_COMMITTER_EMAIL: "blackbox@localhost",
 		};
 
 		git(root, ["add", "-A"], env);
@@ -34,7 +34,7 @@ export function snapshot(root: string, ref: string): string | null {
 		const parent = head ? ["-p", head] : [];
 		const commit = git(
 			root,
-			["commit-tree", tree, ...parent, "-m", "agent-log snapshot"],
+			["commit-tree", tree, ...parent, "-m", "blackbox snapshot"],
 			env,
 		);
 		git(root, ["update-ref", ref, commit]);

@@ -5,14 +5,14 @@ export const ui = {
 	error,
 	warn,
 	help(lines: string[]): void {
-		write("agent-log");
+		write("blackbox");
 		write();
 		for (const line of lines) {
 			write(`  ${line}`);
 		}
 	},
 	ready(lines: string[]): void {
-		note(lines.join("\n"), "Agent log is ready");
+		note(lines.join("\n"), "Blackbox is ready");
 		outro("Hooks installed.");
 	},
 	start(title: string): void {

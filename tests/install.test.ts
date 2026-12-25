@@ -9,9 +9,9 @@ import {
 
 describe("install hooks", () => {
 	it("merges Cursor hooks without dropping existing commands", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-"));
 		installCursorHooks(root, "echo existing");
-		installCursorHooks(root, "agent-log hook");
+		installCursorHooks(root, "blackbox hook");
 		const parsed = JSON.parse(
 			readFileSync(path.join(root, ".cursor", "hooks.json"), "utf8"),
 		) as {
@@ -19,12 +19,12 @@ describe("install hooks", () => {
 		};
 		expect(parsed.hooks.stop.map((item) => item.command)).toEqual([
 			"echo existing",
-			"agent-log hook",
+			"blackbox hook",
 		]);
 	});
 
 	it("writes Claude Code hooks into project settings", () => {
-		const root = mkdtempSync(path.join(tmpdir(), "agent-log-"));
+		const root = mkdtempSync(path.join(tmpdir(), "blackbox-"));
 		installClaudeHooks(root, {
 			command: "/usr/bin/node",
 			args: ["/tool/dist/index.js", "hook"],
