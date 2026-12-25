@@ -1,21 +1,45 @@
 {
-	"name": "@a19/blackbox",
+	"name": "@roussos/blackbox",
 	"version": "0.0.1",
-	"description": "Agent-agnostic CLI that logs coding-agent turns and prints those logs.",
-	"type": "module",
+	"description": "Record coding agent turns, snapshot the git working tree, and browse prompt and file history from the terminal.",
+	"keywords": [
+		"blackbox",
+		"cli",
+		"cursor",
+		"claude-code",
+		"claude",
+		"coding-agent",
+		"agent-logs",
+		"git",
+		"diff",
+		"prompt-history"
+	],
+	"homepage": "https://www.npmjs.com/package/@roussos/blackbox",
+	"author": {
+		"name": "John Roussos",
+		"email": "jroussosdev@gmail.com",
+		"url": "https://johnroussos.dev/"
+	},
 	"license": "MIT",
+	"type": "module",
 	"bin": {
 		"blackbox": "./dist/index.js"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"README.md",
+		"LICENSE"
 	],
 	"engines": {
 		"node": ">=20.12.0"
 	},
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
 		"dev": "tsx src/index.ts",
-		"build": "tsc -p tsconfig.build.json && chmod +x dist/index.js",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/index.js",
+		"prepack": "npm run build",
 		"start": "node dist/index.js",
 		"test": "vitest run",
 		"check": "biome check ."

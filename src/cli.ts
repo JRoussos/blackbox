@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { readConfig } from "./config.js";
 import { handleHookPayload, readStdin } from "./hooks/handle.js";
 import {
@@ -15,12 +18,18 @@ import { ui } from "./ui.js";
 type Flags = {
 	agent?: string;
 	help?: boolean;
+	version?: boolean;
 };
 
 export async function run(argv: string[]): Promise<number> {
 	const { command, flags } = parseArgs(argv);
 	const root = findProjectRoot();
 	migrateLegacyStore(root);
+
+	if (flags.version || command === "version") {
+		printVersion();
+		return 0;
+	}
 
 	if (flags.help || command === "help") {
 		printHelp();
@@ -72,6 +81,8 @@ function parseArgs(argv: string[]): {
 		const value = argv[index];
 		if (value === "--help" || value === "-h") {
 			flags.help = true;
+		} else if (value === "--version" || value === "-v") {
+			flags.version = true;
 		} else if (value === "--agent") {
 			flags.agent = argv[index + 1];
 			index += 1;
@@ -91,5 +102,14 @@ function printHelp(): void {
 		"                          After the history, view a file diff or quit",
 		"blackbox init             Choose Cursor or Claude Code and install hooks",
 		"blackbox hook             Hook entrypoint; reads one JSON event from stdin",
+		"blackbox --version        Print the package version",
 	]);
+}
+
+function printVersion(): void {
+	const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+	const parsed = JSON.parse(
+		readFileSync(path.join(root, "package.json"), "utf8"),
+	) as { version?: string };
+	process.stdout.write(`${parsed.version || "0.0.0"}\n`);
 }
