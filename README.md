@@ -25,11 +25,14 @@ agent-log init --agent claude
 ```bash
 agent-log                 # first run: setup; later: pick a conversation
 agent-log [id]            # open one conversation
+agent-log [file]          # show which prompts changed a file
 agent-log hook            # hook entrypoint; reads one JSON event from stdin
 ```
 
 When you open a log, the terminal clears so only that conversation is visible. Each prompt is boxed, and the files, commands, and failures from that turn are listed underneath with indentation. The conversation picker uses `@clack/prompts`, so you can type to filter the list. After a log is shown, choose **View a diff** to print the snapshot patch in the terminal, **Back to conversation list** to open another one, or **Quit**.
 
+Pass a file path to see its recorded change history across conversations. Each matching prompt is shown with whether the file was added, modified, or deleted, and **View a diff** prints the snapshot patch for that file only.
+
 ## Logs
 
-Each conversation is stored as `.agent-log/<conversation>.jsonl`. Snapshots are private git refs under `refs/agent-log/`. Your branch and index are left unchanged. Diffs are printed with `git diff` from those snapshots.
+Each conversation is stored as `.agent-log/<conversation>.jsonl`. Snapshots are private git refs under `refs/agent-log/`. Your branch and index are left unchanged. Diffs are printed with `git diff` from those snapshots. File history uses the files recorded at the end of each turn, so shell commands and formatters are included along with editor edits.

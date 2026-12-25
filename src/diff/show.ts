@@ -72,6 +72,7 @@ export function printDiff(
 	before: string,
 	after: string,
 	title?: string,
+	file?: string,
 ): number {
 	if (!isGitRepo(root)) {
 		ui.error("Diffs need a git repository with the recorded snapshots.");
@@ -83,18 +84,29 @@ export function printDiff(
 	if (title) {
 		write(paint(`  ${title}`, "2"));
 	}
-	write(paint(`  git diff ${before.slice(0, 10)} ${after.slice(0, 10)}`, "2"));
+	const command = file
+		? `git diff ${before.slice(0, 10)} ${after.slice(0, 10)} -- ${file}`
+		: `git diff ${before.slice(0, 10)} ${after.slice(0, 10)}`;
+	write(paint(`  ${command}`, "2"));
 	write();
 
 	const color = process.stdout.isTTY ? "always" : "never";
-	const result = spawnSync(
-		"git",
-		["-c", "core.quotepath=false", "diff", `--color=${color}`, before, after],
-		{
-			cwd: root,
-			stdio: "inherit",
-		},
-	);
+	const args = [
+		"--literal-pathspecs",
+		"-c",
+		"core.quotepath=false",
+		"diff",
+		`--color=${color}`,
+		before,
+		after,
+	];
+	if (file) {
+		args.push("--", file);
+	}
+	const result = spawnSync("git", args, {
+		cwd: root,
+		stdio: "inherit",
+	});
 
 	if (result.status !== 0) {
 		ui.error("Could not read that snapshot diff.");

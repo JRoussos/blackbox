@@ -1,5 +1,12 @@
 import { readConfig } from "./config.js";
 import { handleHookPayload, readStdin } from "./hooks/handle.js";
+import {
+	browseFileHistory,
+	fileHistory,
+	hasConversation,
+	looksLikeFilePath,
+	resolveQueryPath,
+} from "./log/history.js";
 import { browseLogs } from "./log/show.js";
 import { findProjectRoot } from "./paths.js";
 import { runSetup } from "./setup.js";
@@ -39,6 +46,17 @@ export async function run(argv: string[]): Promise<number> {
 		return 1;
 	}
 
+	if (command && !hasConversation(root, command)) {
+		const file = resolveQueryPath(root, command);
+		if (
+			looksLikeFilePath(root, command) ||
+			fileHistory(root, file).length > 0
+		) {
+			await browseFileHistory(root, config.agent, command);
+			return 0;
+		}
+	}
+
 	await browseLogs(root, config.agent, command);
 	return 0;
 }
@@ -68,6 +86,8 @@ function printHelp(): void {
 		"agent-log                 Setup on first run, otherwise pick a log",
 		"agent-log [id]            Open one conversation",
 		"                          After a log, view a diff, return to the list, or quit",
+		"agent-log [file]          Show which prompts changed a file",
+		"                          After the history, view a file diff or quit",
 		"agent-log init            Choose Cursor or Claude Code and install hooks",
 		"agent-log hook            Hook entrypoint; reads one JSON event from stdin",
 	]);

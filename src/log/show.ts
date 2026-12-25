@@ -82,7 +82,11 @@ function showChanged(items: string[]): void {
 	write();
 }
 
-function showPromptBox(when: string, text: string, logged: boolean): void {
+export function showPromptBox(
+	when: string,
+	text: string,
+	logged: boolean,
+): void {
 	const inner = Math.min(termWidth(), 72) - 2;
 	const textWidth = Math.max(24, inner - 2);
 
