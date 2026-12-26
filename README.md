@@ -1,8 +1,8 @@
-# BLACKBOX CLI
+# BLACKBOX LOGGER
 
-Record Cursor and Claude Code turns, snapshot the git working tree, and browse which prompt changed a file.
+Record Cursor and Claude Code turns, snapshot the git working tree, and see which prompt changed a file.
 
-BLACKBOX is an agent-agnostic CLI. It installs project hooks, writes a log for each conversation, and stores private git snapshots so you can print the files, commands, and diffs from every turn.
+BLACKBOX is an agent-agnostic CLI tool. It installs project hooks, writes a log for each conversation, and stores private git snapshots so you can print the files, commands, and diffs from every turn.
 
 ## Features
 
