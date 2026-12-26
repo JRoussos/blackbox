@@ -11,7 +11,7 @@ import {
 	resolveQueryPath,
 } from "./log/history.js";
 import { browseLogs } from "./log/show.js";
-import { findProjectRoot, migrateLegacyStore } from "./paths.js";
+import { findProjectRoot } from "./paths.js";
 import { runSetup } from "./setup.js";
 import { ui } from "./ui.js";
 
@@ -24,7 +24,6 @@ type Flags = {
 export async function run(argv: string[]): Promise<number> {
 	const { command, flags } = parseArgs(argv);
 	const root = findProjectRoot();
-	migrateLegacyStore(root);
 
 	if (flags.version || command === "version") {
 		printVersion();
@@ -38,9 +37,9 @@ export async function run(argv: string[]): Promise<number> {
 
 	if (command === "hook") {
 		const payload = await readStdin();
-		const result = handleHookPayload(payload);
-		if (result.reply) {
-			process.stdout.write(`${JSON.stringify(result.reply)}\n`);
+		const reply = handleHookPayload(payload);
+		if (reply) {
+			process.stdout.write(`${JSON.stringify(reply)}\n`);
 		}
 		return 0;
 	}
@@ -97,7 +96,7 @@ function printHelp(): void {
 	ui.help([
 		"blackbox                  Setup on first run, otherwise pick a log",
 		"blackbox [id]             Open one conversation",
-		"                          After a log, view a diff, return to the list, or quit",
+		"                          After a log, pick a turn and file to view a diff",
 		"blackbox [file]           Show which prompts changed a file",
 		"                          After the history, view a file diff or quit",
 		"blackbox init             Choose Cursor or Claude Code and install hooks",

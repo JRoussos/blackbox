@@ -2,12 +2,7 @@ import { readConfig } from "../config.js";
 import { git, tryGit } from "../git.js";
 import { snapshot } from "../log/snapshot.js";
 import { appendEvent, noteError } from "../log/store.js";
-import {
-	findProjectRoot,
-	migrateLegacyStore,
-	SNAPSHOT_REF_PREFIX,
-	safeName,
-} from "../paths.js";
+import { findProjectRoot, SNAPSHOT_REF_PREFIX, safeName } from "../paths.js";
 import type { LogEvent } from "../types.js";
 import { cursorHookReply, normalizeHook } from "./normalize.js";
 
@@ -25,16 +20,15 @@ export async function readStdin(): Promise<string> {
 		.replace(/^\uFEFF/, "");
 }
 
-export function handleHookPayload(rawText: string): {
-	agent: "cursor" | "claude";
-	reply: Record<string, unknown> | null;
-} {
+export function handleHookPayload(
+	rawText: string,
+): Record<string, unknown> | null {
 	let parsed: unknown = {};
 	try {
 		parsed = JSON.parse(rawText || "{}");
 	} catch (error) {
 		noteError(findProjectRoot(), error);
-		return { agent: "cursor", reply: { continue: true, permission: "allow" } };
+		return { continue: true, permission: "allow" };
 	}
 
 	const data =
@@ -43,7 +37,6 @@ export function handleHookPayload(rawText: string): {
 			: {};
 	const cwd = typeof data.cwd === "string" ? data.cwd : process.cwd();
 	const root = findProjectRoot(cwd);
-	migrateLegacyStore(root);
 	const config = readConfig(root);
 	const eventName = String(data.hook_event_name || "");
 
@@ -113,7 +106,7 @@ export function handleHookPayload(rawText: string): {
 
 	const agent = config?.agent ?? (data.session_id ? "claude" : "cursor");
 	if (agent === "claude") {
-		return { agent, reply: null };
+		return null;
 	}
-	return { agent, reply: cursorHookReply(eventName) };
+	return cursorHookReply(eventName);
 }

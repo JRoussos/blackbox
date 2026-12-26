@@ -2,13 +2,13 @@ import { isAgentName, writeConfig } from "./config.js";
 import { installHooks } from "./hooks/install.js";
 import { isGitRepo } from "./paths.js";
 import { choose } from "./select.js";
-import type { AgentName, Config } from "./types.js";
+import type { AgentName } from "./types.js";
 import { ui } from "./ui.js";
 
 export async function runSetup(
 	root: string,
 	flags: { agent?: string } = {},
-): Promise<Config> {
+): Promise<void> {
 	if (process.stdin.isTTY) {
 		ui.start("blackbox");
 	}
@@ -29,8 +29,6 @@ export async function runSetup(
 		);
 	}
 	ui.ready(lines);
-
-	return config;
 }
 
 async function resolveAgent(flag?: string): Promise<AgentName> {

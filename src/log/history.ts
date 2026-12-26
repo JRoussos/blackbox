@@ -1,6 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
-import { printDiff } from "../diff/show.js";
+import { diffCommands, printDiff } from "../diff/show.js";
 import { logDir, relativeToRoot, safeName } from "../paths.js";
 import { choose, search } from "../select.js";
 import {
@@ -210,6 +210,7 @@ function showBlock(label: string, lines: string[], color: string): void {
 }
 
 export function showFileHistory(
+	root: string,
 	agent: AgentName,
 	file: string,
 	changes: FileChange[],
@@ -243,9 +244,7 @@ export function showFileHistory(
 		if (change.before && change.after) {
 			showBlock(
 				"diff",
-				[
-					`git diff ${change.before.slice(0, 10)} ${change.after.slice(0, 10)} -- ${change.file}`,
-				],
+				diffCommands(root, change.before, change.after, change.file),
 				"2",
 			);
 		}
@@ -335,7 +334,7 @@ export async function browseFileHistory(
 		throw new Error(`No recorded changes for ${file}.`);
 	}
 
-	showFileHistory(agent, file, changes);
+	showFileHistory(root, agent, file, changes);
 	if (!isInteractive()) {
 		return;
 	}
@@ -346,7 +345,7 @@ export async function browseFileHistory(
 	]);
 	while (action === "diff" || action === "history") {
 		if (action === "history") {
-			showFileHistory(agent, file, changes);
+			showFileHistory(root, agent, file, changes);
 			action = await nextAction([
 				{ value: "diff", label: "View a diff" },
 				{ value: "quit", label: "Quit" },

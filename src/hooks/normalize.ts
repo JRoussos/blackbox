@@ -2,7 +2,6 @@ import { clip, relativeToRoot } from "../paths.js";
 import type { AgentName } from "../types.js";
 
 export type NormalizedHook = {
-	agent: AgentName;
 	event: string;
 	conversationId: string;
 	promptId: string;
@@ -18,7 +17,6 @@ export type NormalizedHook = {
 	reason?: string;
 	error?: string;
 	status?: string;
-	cwd?: string;
 };
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -63,8 +61,7 @@ export function normalizeHook(
 	const promptId = String(
 		data.generation_id || data.prompt_id || conversationId,
 	);
-	const cwd = typeof data.cwd === "string" ? data.cwd : root;
-	const base = { agent, conversationId, promptId, cwd };
+	const base = { conversationId, promptId };
 
 	if (agent === "cursor") {
 		return normalizeCursor(data, eventName, root, base);
@@ -76,7 +73,7 @@ function normalizeCursor(
 	data: Record<string, unknown>,
 	eventName: string,
 	root: string,
-	base: Pick<NormalizedHook, "agent" | "conversationId" | "promptId" | "cwd">,
+	base: Pick<NormalizedHook, "conversationId" | "promptId">,
 ): NormalizedHook | null {
 	if (eventName === "beforeSubmitPrompt") {
 		const attachments = Array.isArray(data.attachments)
@@ -158,7 +155,7 @@ function normalizeClaude(
 	data: Record<string, unknown>,
 	eventName: string,
 	root: string,
-	base: Pick<NormalizedHook, "agent" | "conversationId" | "promptId" | "cwd">,
+	base: Pick<NormalizedHook, "conversationId" | "promptId">,
 ): NormalizedHook | null {
 	const tool = String(data.tool_name || "");
 	const input = asRecord(data.tool_input);

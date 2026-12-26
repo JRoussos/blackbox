@@ -55,13 +55,13 @@ blackbox --help           # print this command list
 blackbox --version        # print the package version
 ```
 
-When you open a log, the terminal clears so only that conversation is visible. Each prompt is boxed, and the files, commands, and failures from that turn are listed underneath with indentation. The conversation picker uses `@clack/prompts`, so you can type to filter the list. After a log is shown, choose **View a diff** to print the snapshot patch in the terminal, **Back to conversation list** to open another one, or **Quit**.
+When you open a log, the terminal clears so only that conversation is visible. Each prompt is boxed, and the files, commands, and failures from that turn are listed underneath with indentation. The conversation picker uses `@clack/prompts`, so you can type to filter the list. After a log is shown, choose **View a diff**, pick a turn, then pick a file to print that file's snapshot patch. You can also go **Back to conversation list** to open another one, or **Quit**.
 
 Pass a file path to see its recorded change history across conversations. Each matching prompt is shown with whether the file was added, modified, or deleted, and **View a diff** prints the snapshot patch for that file only.
 
 ## Logs
 
-Each conversation is stored as `.blackbox/<conversation>.jsonl`. Snapshots are private git refs under `refs/blackbox/`. Your branch and index are left unchanged. Diffs are printed with `git diff` from those snapshots. File history uses the files recorded at the end of each turn, so shell commands and formatters are included along with editor edits.
+Each conversation is stored as `.blackbox/<conversation>.jsonl`. Snapshots are private git refs under `refs/blackbox/`. Your branch and index are left unchanged. Diffs are printed with `git --no-pager diff -U<file line count>` from those snapshots, so the chosen file is shown in full in the terminal scrollback. File history uses the files recorded at the end of each turn, so shell commands and formatters are included along with editor edits.
 
 ## License
 

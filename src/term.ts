@@ -83,9 +83,3 @@ export function error(message: string): void {
 		`${paint("error", "31", useColor(process.stderr))}  ${message}\n`,
 	);
 }
-
-export function warn(message: string): void {
-	process.stderr.write(
-		`${paint("warn", "33", useColor(process.stderr))}  ${message}\n`,
-	);
-}

@@ -1,9 +1,8 @@
 import { intro, note, outro } from "@clack/prompts";
-import { error, warn, write } from "./term.js";
+import { error, write } from "./term.js";
 
 export const ui = {
 	error,
-	warn,
 	help(lines: string[]): void {
 		write("blackbox");
 		write();

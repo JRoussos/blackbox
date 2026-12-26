@@ -10,7 +10,7 @@ import path from "node:path";
 import { logDir, safeName } from "../paths.js";
 import type { LogEvent, Turn } from "../types.js";
 
-export function ensureLogDir(root: string): string {
+function ensureLogDir(root: string): string {
 	const dir = logDir(root);
 	mkdirSync(dir, { recursive: true });
 	const ignore = path.join(dir, ".gitignore");
@@ -48,7 +48,6 @@ export function noteError(root: string, error: unknown): void {
 
 export type LogSummary = {
 	id: string;
-	file: string;
 	mtimeMs: number;
 	ts: string;
 	prompt: string;
@@ -86,7 +85,6 @@ export function listLogSummaries(root: string): LogSummary[] {
 			);
 			return {
 				id: path.basename(file, ".jsonl"),
-				file,
 				mtimeMs: statSync(file).mtimeMs,
 				ts: promptEvent?.ts || first?.ts || "",
 				prompt: previewPrompt(promptEvent?.prompt),

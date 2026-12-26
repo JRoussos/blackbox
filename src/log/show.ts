@@ -1,7 +1,12 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { diffTargets, printDiff } from "../diff/show.js";
-import { logDir, safeName } from "../paths.js";
+import {
+	diffCommands,
+	diffTargets,
+	listDiffFiles,
+	printDiff,
+} from "../diff/show.js";
+import { isGitRepo, logDir, safeName } from "../paths.js";
 import { choose, search } from "../select.js";
 import {
 	clearScreen,
@@ -12,7 +17,8 @@ import {
 	write,
 } from "../term.js";
 import type { AgentName, LogEvent, Turn } from "../types.js";
-import { listLogSummaries, listLogs, readTurns } from "./store.js";
+import { ui } from "../ui.js";
+import { listLogSummaries, readTurns } from "./store.js";
 
 function unique(items: string[]): string[] {
 	return [...new Set(items.filter(Boolean))];
@@ -104,20 +110,12 @@ export function showPromptBox(
 	write();
 }
 
-export function resolveLogFile(root: string, conversation?: string): string {
-	if (conversation) {
-		const file = path.join(logDir(root), `${safeName(conversation)}.jsonl`);
-		if (!existsSync(file)) {
-			throw new Error(`No log found for ${conversation}.`);
-		}
-		return file;
+export function resolveLogFile(root: string, conversation: string): string {
+	const file = path.join(logDir(root), `${safeName(conversation)}.jsonl`);
+	if (!existsSync(file)) {
+		throw new Error(`No log found for ${conversation}.`);
 	}
-	const logs = listLogs(root);
-	const latest = logs.at(-1);
-	if (!latest) {
-		throw new Error("No log found. Run this from your project folder.");
-	}
-	return latest;
+	return file;
 }
 
 export async function pickConversation(root: string): Promise<string> {
@@ -161,6 +159,57 @@ async function nextAction(
 	}
 }
 
+function statusHint(status: string): string {
+	if (status === "A") {
+		return "added";
+	}
+	if (status === "D") {
+		return "deleted";
+	}
+	if (status === "M") {
+		return "modified";
+	}
+	return status.toLowerCase();
+}
+
+async function pickDiffFile(
+	root: string,
+	before: string,
+	after: string,
+): Promise<string | null> {
+	if (!isGitRepo(root)) {
+		ui.error("Diffs need a git repository with the recorded snapshots.");
+		return null;
+	}
+	const files = listDiffFiles(root, before, after);
+	if (!files.length) {
+		write();
+		write(paint("  No changed file found to diff.", "2"));
+		write();
+		return null;
+	}
+	if (files.length === 1) {
+		return files[0]?.file ?? null;
+	}
+	try {
+		clearScreen();
+		return await search(
+			"Which file should I diff?",
+			files.map((item) => ({
+				value: item.file,
+				label: item.file,
+				hint: statusHint(item.status),
+			})),
+			"Type to filter files",
+		);
+	} catch (error) {
+		if (error instanceof Error && error.message === "Cancelled.") {
+			return null;
+		}
+		throw error;
+	}
+}
+
 async function viewDiff(root: string, conversation: string): Promise<string> {
 	const turns = readTurns(resolveLogFile(root, conversation));
 	const targets = diffTargets(turns);
@@ -196,13 +245,27 @@ async function viewDiff(root: string, conversation: string): Promise<string> {
 	if (!target) {
 		return "conversation";
 	}
-	printDiff(root, target.before, target.after, target.label);
-	return nextAction([
-		{ value: "conversation", label: "Back to conversation" },
-		{ value: "diff", label: "View another diff" },
-		{ value: "list", label: "Back to conversation list" },
-		{ value: "quit", label: "Quit" },
-	]);
+
+	while (true) {
+		const file = await pickDiffFile(root, target.before, target.after);
+		if (!file) {
+			return "conversation";
+		}
+		printDiff(root, target.before, target.after, target.label, file);
+		const files = listDiffFiles(root, target.before, target.after);
+		const action = await nextAction([
+			{ value: "conversation", label: "Back to conversation" },
+			...(files.length > 1
+				? [{ value: "file", label: "View another file" }]
+				: []),
+			{ value: "diff", label: "View another diff" },
+			{ value: "list", label: "Back to conversation list" },
+			{ value: "quit", label: "Quit" },
+		]);
+		if (action !== "file") {
+			return action;
+		}
+	}
 }
 
 export async function browseLogs(
@@ -246,7 +309,7 @@ export async function browseLogs(
 export function showLog(
 	root: string,
 	agent: AgentName,
-	conversation?: string,
+	conversation: string,
 ): void {
 	const file = resolveLogFile(root, conversation);
 	const turns = readTurns(file);
@@ -318,12 +381,7 @@ export function showLog(
 		);
 		showChanged(end?.changed || []);
 		if (end?.before && end.after) {
-			showBlock(
-				"diff",
-				[`git diff ${end.before.slice(0, 10)} ${end.after.slice(0, 10)}`],
-				"2",
-				"2",
-			);
+			showBlock("diff", diffCommands(root, end.before, end.after), "2", "2");
 		}
 	}
 }

@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { git } from "../git.js";
 import { isGitRepo } from "../paths.js";
 import { clearScreen, clock, paint, write } from "../term.js";
 import type { Turn } from "../types.js";
@@ -10,6 +11,11 @@ export type DiffTarget = {
 	hint: string;
 	before: string;
 	after: string;
+};
+
+export type DiffFile = {
+	status: string;
+	file: string;
 };
 
 function eventOf(turn: Turn, name: string) {
@@ -28,6 +34,118 @@ function preview(prompt: string | undefined): string {
 		return "(prompt not logged)";
 	}
 	return text.length > 56 ? `${text.slice(0, 53)}...` : text;
+}
+
+export function fileLineCount(text: string): number {
+	if (!text) {
+		return 0;
+	}
+	const parts = text.split("\n");
+	return text.endsWith("\n") ? parts.length - 1 : parts.length;
+}
+
+function snapshotText(root: string, rev: string, file: string): string | null {
+	try {
+		return execFileSync("git", ["show", `${rev}:${file}`], {
+			cwd: root,
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "pipe"],
+		});
+	} catch {
+		return null;
+	}
+}
+
+function snapshotLineCount(root: string, rev: string, file: string): number {
+	return fileLineCount(snapshotText(root, rev, file) ?? "");
+}
+
+function parseNameStatus(text: string): DiffFile[] {
+	if (!text) {
+		return [];
+	}
+	return text.split("\n").map((line) => {
+		const tab = line.indexOf("\t");
+		if (tab === -1) {
+			return { status: "M", file: line };
+		}
+		return { status: line.slice(0, tab), file: line.slice(tab + 1) };
+	});
+}
+
+export function listDiffFiles(
+	root: string,
+	before: string,
+	after: string,
+	file?: string,
+): DiffFile[] {
+	const names = git(root, [
+		"-c",
+		"core.quotepath=false",
+		"--literal-pathspecs",
+		"diff",
+		"--name-status",
+		"--no-renames",
+		before,
+		after,
+		...(file ? ["--", file] : []),
+	]);
+	return parseNameStatus(names);
+}
+
+function changedFiles(
+	root: string,
+	before: string,
+	after: string,
+	file?: string,
+): string[] {
+	if (file) {
+		return [file];
+	}
+	return listDiffFiles(root, before, after).map((item) => item.file);
+}
+
+export function fileContext(
+	root: string,
+	before: string,
+	after: string,
+	file: string,
+): number {
+	return Math.max(
+		snapshotLineCount(root, before, file),
+		snapshotLineCount(root, after, file),
+		1,
+	);
+}
+
+function shortRev(rev: string): string {
+	return rev.slice(0, 10);
+}
+
+export function diffCommands(
+	root: string,
+	before: string,
+	after: string,
+	file?: string,
+): string[] {
+	const left = shortRev(before);
+	const right = shortRev(after);
+	return changedFiles(root, before, after, file).map((name) => {
+		const context = fileContext(root, before, after, name);
+		return `git diff -U${context} ${left} ${right} -- ${name}`;
+	});
+}
+
+export function diffCommand(
+	root: string,
+	before: string,
+	after: string,
+	file?: string,
+): string {
+	return (
+		diffCommands(root, before, after, file)[0] ??
+		`git diff ${shortRev(before)} ${shortRev(after)}`
+	);
 }
 
 export function diffTargets(turns: Turn[]): DiffTarget[] {
@@ -67,6 +185,41 @@ export function diffTargets(turns: Turn[]): DiffTarget[] {
 	return targets;
 }
 
+function filePatch(
+	root: string,
+	before: string,
+	after: string,
+	file: string,
+	color: string,
+): { status: number; text: string } {
+	const context = fileContext(root, before, after, file);
+	const result = spawnSync(
+		"git",
+		[
+			"--no-pager",
+			"--literal-pathspecs",
+			"-c",
+			"core.quotepath=false",
+			"diff",
+			`-U${context}`,
+			`--color=${color}`,
+			before,
+			after,
+			"--",
+			file,
+		],
+		{
+			cwd: root,
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "inherit"],
+		},
+	);
+	return {
+		status: result.status ?? 1,
+		text: result.stdout ?? "",
+	};
+}
+
 export function printDiff(
 	root: string,
 	before: string,
@@ -84,33 +237,25 @@ export function printDiff(
 	if (title) {
 		write(paint(`  ${title}`, "2"));
 	}
-	const command = file
-		? `git diff ${before.slice(0, 10)} ${after.slice(0, 10)} -- ${file}`
-		: `git diff ${before.slice(0, 10)} ${after.slice(0, 10)}`;
-	write(paint(`  ${command}`, "2"));
+	const commands = diffCommands(root, before, after, file);
+	for (const command of commands) {
+		write(paint(`  ${command}`, "2"));
+	}
 	write();
 
 	const color = process.stdout.isTTY ? "always" : "never";
-	const args = [
-		"--literal-pathspecs",
-		"-c",
-		"core.quotepath=false",
-		"diff",
-		`--color=${color}`,
-		before,
-		after,
-	];
-	if (file) {
-		args.push("--", file);
+	const files = changedFiles(root, before, after, file);
+	const patches: string[] = [];
+	for (const name of files) {
+		const patch = filePatch(root, before, after, name, color);
+		if (patch.status !== 0) {
+			ui.error("Could not read that snapshot diff.");
+			return patch.status;
+		}
+		if (patch.text) {
+			patches.push(patch.text);
+		}
 	}
-	const result = spawnSync("git", args, {
-		cwd: root,
-		stdio: "inherit",
-	});
-
-	if (result.status !== 0) {
-		ui.error("Could not read that snapshot diff.");
-		return result.status ?? 1;
-	}
+	process.stdout.write(patches.join(""));
 	return 0;
 }
