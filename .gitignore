@@ -3,3 +3,8 @@ dist
 *.log
 *.tgz
 .DS_Store
+
+# auto-generated files
+.blackbox
+.cursor
+.claude
