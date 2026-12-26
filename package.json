@@ -1,6 +1,6 @@
 {
 	"name": "@roussos/blackbox",
-	"version": "0.0.1",
+	"version": "0.1.1",
 	"description": "Record coding agent turns, snapshot the git working tree, and browse prompt and file history from the terminal.",
 	"keywords": [
 		"blackbox",
@@ -15,6 +15,13 @@
 		"prompt-history"
 	],
 	"homepage": "https://www.npmjs.com/package/@roussos/blackbox",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/JRoussos/blackbox.git"
+	},
+	"bugs": {
+		"url": "https://github.com/JRoussos/blackbox/issues"
+	},
 	"author": {
 		"name": "John Roussos",
 		"email": "jroussosdev@gmail.com",
