@@ -1,6 +1,6 @@
 {
 	"name": "@roussos/blackbox",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Record coding agent turns, snapshot the git working tree, and browse prompt and file history from the terminal.",
 	"keywords": [
 		"blackbox",
