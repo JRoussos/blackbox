@@ -1,9 +1,11 @@
 {
 	"name": "@roussos/blackbox",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Record coding agent turns, snapshot the git working tree, and browse prompt and file history from the terminal.",
 	"keywords": [
 		"blackbox",
+		"logger",
+		"blackbox-logger",
 		"cli",
 		"cursor",
 		"claude-code",
@@ -17,10 +19,10 @@
 	"homepage": "https://www.npmjs.com/package/@roussos/blackbox",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/JRoussos/blackbox.git"
+		"url": "git+https://github.com/JRoussos/blackbox-logger.git"
 	},
 	"bugs": {
-		"url": "https://github.com/JRoussos/blackbox/issues"
+		"url": "https://github.com/JRoussos/blackbox-logger/issues"
 	},
 	"author": {
 		"name": "John Roussos",
@@ -49,7 +51,8 @@
 		"prepack": "npm run build",
 		"start": "node dist/index.js",
 		"test": "vitest run",
-		"check": "biome check ."
+		"check": "biome check .",
+		"format": "biome format --write ."
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",
@@ -59,6 +62,6 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"@clack/prompts": "^1.9.0"
+		"@clack/prompts": "^1.9.1"
 	}
 }
