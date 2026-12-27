@@ -20,8 +20,84 @@ import type { AgentName, LogEvent, Turn } from "../types.js";
 import { ui } from "../ui.js";
 import { listLogSummaries, readTurns } from "./store.js";
 
-function unique(items: string[]): string[] {
-	return [...new Set(items.filter(Boolean))];
+export type EventGroup = {
+	label: string;
+	lines: string[];
+	labelColor: string;
+	valueColor?: string;
+};
+
+function eventLine(event: LogEvent): {
+	label: string;
+	line: string;
+	labelColor: string;
+	valueColor?: string;
+} | null {
+	if (event.event === "read") {
+		return { label: "read", line: event.file || "", labelColor: "36" };
+	}
+	if (event.event === "edit") {
+		return { label: "edited", line: event.file || "", labelColor: "33" };
+	}
+	if (event.event === "command") {
+		return { label: "ran", line: event.command || "", labelColor: "34" };
+	}
+	if (event.event === "mcp") {
+		return {
+			label: "mcp",
+			line: `${event.server || ""}  ${event.tool || ""}`.trim(),
+			labelColor: "35",
+		};
+	}
+	if (event.event === "failure") {
+		return {
+			label: "failed",
+			line: [event.tool, event.reason, event.error || event.target]
+				.filter(Boolean)
+				.join("  "),
+			labelColor: "31",
+			valueColor: "31",
+		};
+	}
+	return null;
+}
+
+function byTime(events: LogEvent[]): LogEvent[] {
+	return events
+		.map((event, index) => ({ event, index }))
+		.sort((left, right) => {
+			const start = Date.parse(left.event.ts);
+			const end = Date.parse(right.event.ts);
+			if (Number.isFinite(start) && Number.isFinite(end) && start !== end) {
+				return start - end;
+			}
+			return left.index - right.index;
+		})
+		.map((item) => item.event);
+}
+
+export function turnEventGroups(turn: Turn): EventGroup[] {
+	const groups: EventGroup[] = [];
+	for (const event of byTime(turn.events)) {
+		const item = eventLine(event);
+		if (!item?.line) {
+			continue;
+		}
+		const current = groups[groups.length - 1];
+		if (current && current.label === item.label) {
+			if (!current.lines.includes(item.line)) {
+				current.lines.push(item.line);
+			}
+			continue;
+		}
+		groups.push({
+			label: item.label,
+			lines: [item.line],
+			labelColor: item.labelColor,
+			valueColor: item.valueColor,
+		});
+	}
+	return groups;
 }
 
 function eventOf(turn: Turn, name: string): LogEvent | undefined {
@@ -329,56 +405,9 @@ export function showLog(
 			Boolean(start?.prompt),
 		);
 
-		showBlock(
-			"read",
-			unique(
-				turn.events
-					.filter((event) => event.event === "read")
-					.map((event) => event.file || ""),
-			),
-			"36",
-		);
-		showBlock(
-			"edited",
-			unique(
-				turn.events
-					.filter((event) => event.event === "edit")
-					.map((event) => event.file || ""),
-			),
-			"33",
-		);
-		showBlock(
-			"ran",
-			unique(
-				turn.events
-					.filter((event) => event.event === "command")
-					.map((event) => event.command || ""),
-			),
-			"34",
-		);
-		showBlock(
-			"mcp",
-			unique(
-				turn.events
-					.filter((event) => event.event === "mcp")
-					.map((event) => `${event.server || ""}  ${event.tool || ""}`.trim()),
-			),
-			"35",
-		);
-		showBlock(
-			"failed",
-			unique(
-				turn.events
-					.filter((event) => event.event === "failure")
-					.map((event) =>
-						[event.tool, event.reason, event.error || event.target]
-							.filter(Boolean)
-							.join("  "),
-					),
-			),
-			"31",
-			"31",
-		);
+		for (const group of turnEventGroups(turn)) {
+			showBlock(group.label, group.lines, group.labelColor, group.valueColor);
+		}
 		showChanged(end?.changed || []);
 		if (end?.before && end.after) {
 			showBlock("diff", diffCommands(root, end.before, end.after), "2", "2");
