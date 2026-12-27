@@ -55,7 +55,7 @@ blackbox --help           # print this command list
 blackbox --version        # print the package version
 ```
 
-When you open a log, the terminal clears so only that conversation is visible. Each prompt is boxed, and the files, commands, and failures from that turn are listed underneath with indentation. The conversation picker uses `@clack/prompts`, so you can type to filter the list. After a log is shown, choose **View a diff**, pick a turn, then pick a file to print that file's snapshot patch. You can also go **Back to conversation list** to open another one, or **Quit**.
+When you open a log, the terminal clears so only that conversation is visible. Each prompt is boxed, and the files, commands, and failures from that turn are listed underneath in time order with indentation. The conversation picker uses `@clack/prompts`, so you can type to filter the list. After a log is shown, choose **View a diff**, pick a turn, then pick a file to print that file's snapshot patch. You can also go **Back to conversation list** to open another one, or **Quit**.
 
 Pass a file path to see its recorded change history across conversations. Each matching prompt is shown with whether the file was added, modified, or deleted, and **View a diff** prints the snapshot patch for that file only.
 
