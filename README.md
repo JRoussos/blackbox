@@ -65,4 +65,4 @@ Each conversation is stored as `.blackbox/<conversation>.jsonl`. Snapshots are p
 
 ## License
 
-MIT
+[MIT](./LICENSE)
