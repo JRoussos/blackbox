@@ -3,22 +3,14 @@ import { installHooks } from "./hooks/install.js";
 import { isGitRepo } from "./paths.js";
 import { choose } from "./select.js";
 import type { AgentName } from "./types.js";
-import { ui } from "./ui.js";
+import { ascii_title, ui } from "./ui.js";
 
 export async function runSetup(
 	root: string,
 	flags: { agent?: string } = {},
 ): Promise<void> {
 	if (process.stdin.isTTY) {
-		ui.start(`
-
-██████╗ ██╗      █████╗  ██████╗██╗  ██╗██████╗  ██████╗ ██╗  ██╗
-██╔══██╗██║     ██╔══██╗██╔════╝██║ ██╔╝██╔══██╗██╔═══██╗╚██╗██╔╝
-██████╔╝██║     ███████║██║     █████╔╝ ██████╔╝██║   ██║ ╚███╔╝ 
-██╔══██╗██║     ██╔══██║██║     ██╔═██╗ ██╔══██╗██║   ██║ ██╔██╗ 
-██████╔╝███████╗██║  ██║╚██████╗██║  ██╗██████╔╝╚██████╔╝██╔╝ ██╗
-╚═════╝ ╚══════╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝
-    `);
+		ui.start(ascii_title);
 	}
 	const agent = await resolveAgent(flags.agent);
 	const config = { agent };

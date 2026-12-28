@@ -94,14 +94,17 @@ function parseArgs(argv: string[]): {
 
 function printHelp(): void {
 	ui.help([
-		"blackbox                  Setup on first run, otherwise pick a log",
-		"blackbox [id]             Open one conversation",
-		"                          After a log, pick a turn and file to view a diff",
+		"blackbox                  Set up on first run, otherwise choose a conversation",
+		"blackbox init             Install hooks for the agent you use",
+		"",
+		"blackbox [id]             Open a conversation with ID",
 		"blackbox [file]           Show which prompts changed a file",
-		"                          After the history, view a file diff or quit",
-		"blackbox init             Choose Cursor or Claude Code and install hooks",
-		"blackbox hook             Hook entrypoint; reads one JSON event from stdin",
+		"",
+		"blackbox hook             Hook entrypoint; Reads one JSON event from stdin",
+		"",
+		"blackbox --help           Show available commands and usage information",
 		"blackbox --version        Print the package version",
+        "",
 	]);
 }
 

@@ -1,11 +1,21 @@
 import { intro, note, outro } from "@clack/prompts";
 import { error, write } from "./term.js";
 
+export const ascii_title = `
+
+██████╗ ██╗      █████╗  ██████╗██╗  ██╗██████╗  ██████╗ ██╗  ██╗
+██╔══██╗██║     ██╔══██╗██╔════╝██║ ██╔╝██╔══██╗██╔═══██╗╚██╗██╔╝
+██████╔╝██║     ███████║██║     █████╔╝ ██████╔╝██║   ██║ ╚███╔╝ 
+██╔══██╗██║     ██╔══██║██║     ██╔═██╗ ██╔══██╗██║   ██║ ██╔██╗ 
+██████╔╝███████╗██║  ██║╚██████╗██║  ██╗██████╔╝╚██████╔╝██╔╝ ██╗
+╚═════╝ ╚══════╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝
+    `
+
 export const ui = {
 	error,
 	help(lines: string[]): void {
-		write("blackbox");
-		write();
+		write(ascii_title);
+        
 		for (const line of lines) {
 			write(`  ${line}`);
 		}
